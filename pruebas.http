@@ -1,0 +1,120 @@
+### Variables Globales de Entorno Local
+@hostname = localhost
+@port = 3000
+@host = http://{{hostname}}:{{port}}
+@contentType = application/json
+
+### 1. Diagnóstico del Servidor (Health Check)
+GET {{host}}/health
+Content-Type: {{contentType}}
+
+###
+
+### 2. Registrar una Venta Exitosa en el Data Warehouse
+# Nota: Asegúrate de que las dimensiones base (idProducto: 1, idSucursal: 10, etc.)
+# existan o que las restricciones de clave foránea te permitan la inserción.
+POST {{host}}/api/v1/sales
+Content-Type: {{contentType}}
+
+{
+  "idVenta": 5001,
+  "idProducto": 1,
+  "idSucursal": 10,
+  "idClienteKey": 1,
+  "idEmpleadoKey": 1,
+  "cantidadVendida": 3,
+  "montoTotal": 135.00,
+  "tiempoEsperaMinutos": 12
+}
+
+### 0. Poblar Dimensiones Base (Ejecutar solo una vez)
+GET {{host}}/api/v1/sales/seed
+Content-Type: {{contentType}}
+
+###
+
+###
+
+### 3. Intentar registrar una venta con datos erróneos
+# Validación: Monto total negativo o cero para comprobar el control de excepciones
+POST {{host}}/api/v1/sales
+Content-Type: {{contentType}}
+
+{
+  "idVenta": 5005,
+  "idProducto": 1,
+  "idSucursal": 10,
+  "idClienteKey": 1,
+  "idEmpleadoKey": 1,
+  "cantidadVendida": 1,
+  "montoTotal": -25.50,
+  "tiempoEsperaMinutos": 5
+}
+
+
+
+################################################### INVENTARIO
+### Variables Globales
+@host = http://localhost:3000
+@contentType = application/json
+
+### 1. Actualizar Stock Correctamente (Modificar existencias)
+PUT {{host}}/api/v1/inventory
+Content-Type: {{contentType}}
+
+{
+  "idSucursal": 10,
+  "idInsumo": 1,
+  "cantidadDisponible": 450
+}
+
+###
+
+### 2. Probar la Validación de Zod (Enviar cantidad negativa)
+PUT {{host}}/api/v1/inventory
+Content-Type: {{contentType}}
+
+{
+  "idSucursal": 10,
+  "idInsumo": 1,
+  "cantidadDisponible": -15
+}
+
+###
+
+### 3. Consultar Stock Actual de la Sucursal
+GET {{host}}/api/v1/inventory/10
+Content-Type: {{contentType}}
+
+
+########################################## staff HU4
+### Variables Globales
+@host = http://localhost:3000
+@contentType = application/json
+
+### 1. Registrar un Empleado Exitosamente (Salario válido)
+POST {{host}}/api/v1/staff
+Content-Type: {{contentType}}
+
+{
+  "ciEmpleado": "9876543-LP",
+  "nombre": "Carlos Mendoza",
+  "cargo": "Cajero Nocturno",
+  "salario": 2800.00,
+  "telefono": "77213456",
+  "idSucursal": 10
+}
+
+###
+
+### 2. Validar Restricción del Middleware Zod (Salario negativo o cero)
+POST {{host}}/api/v1/staff
+Content-Type: {{contentType}}
+
+{
+  "ciEmpleado": "5555555-CB",
+  "nombre": "Ana Rodriguez",
+  "cargo": "Administradora Sucursal",
+  "salario": -100.00,
+  "idSucursal": 10
+}

@@ -1,0 +1,17 @@
+{
+  "extends": [
+    "standard",
+    "standard-with-typescript"
+  ],
+  "parserOptions": {
+    "project": "./tsconfig.json"
+  },
+  "env": {
+    "node": true,
+    "es2022": true
+  },
+  "ignorePatterns": [
+    "dist/**/*",
+    "node_modules/**/*"
+  ]
+}
