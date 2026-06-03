@@ -1,120 +1,104 @@
-### Variables Globales de Entorno Local
-@hostname = localhost
-@port = 3000
-@host = http://{{hostname}}:{{port}}
-@contentType = application/json
-
-### 1. Diagnóstico del Servidor (Health Check)
-GET {{host}}/health
-Content-Type: {{contentType}}
-
-###
-
-### 2. Registrar una Venta Exitosa en el Data Warehouse
-# Nota: Asegúrate de que las dimensiones base (idProducto: 1, idSucursal: 10, etc.)
-# existan o que las restricciones de clave foránea te permitan la inserción.
-POST {{host}}/api/v1/sales
-Content-Type: {{contentType}}
-
-{
-  "idVenta": 5001,
-  "idProducto": 1,
-  "idSucursal": 10,
-  "idClienteKey": 1,
-  "idEmpleadoKey": 1,
-  "cantidadVendida": 3,
-  "montoTotal": 135.00,
-  "tiempoEsperaMinutos": 12
-}
-
-### 0. Poblar Dimensiones Base (Ejecutar solo una vez)
-GET {{host}}/api/v1/sales/seed
-Content-Type: {{contentType}}
-
-###
-
-###
-
-### 3. Intentar registrar una venta con datos erróneos
-# Validación: Monto total negativo o cero para comprobar el control de excepciones
-POST {{host}}/api/v1/sales
-Content-Type: {{contentType}}
-
-{
-  "idVenta": 5005,
-  "idProducto": 1,
-  "idSucursal": 10,
-  "idClienteKey": 1,
-  "idEmpleadoKey": 1,
-  "cantidadVendida": 1,
-  "montoTotal": -25.50,
-  "tiempoEsperaMinutos": 5
-}
-
-
-
-################################################### INVENTARIO
-### Variables Globales
+### Variables de Entorno Locales
 @host = http://localhost:3000
 @contentType = application/json
 
-### 1. Actualizar Stock Correctamente (Modificar existencias)
-PUT {{host}}/api/v1/inventory
-Content-Type: {{contentType}}
-
-{
-  "idSucursal": 10,
-  "idInsumo": 1,
-  "cantidadDisponible": 450
-}
-
-###
-
-### 2. Probar la Validación de Zod (Enviar cantidad negativa)
-PUT {{host}}/api/v1/inventory
-Content-Type: {{contentType}}
-
-{
-  "idSucursal": 10,
-  "idInsumo": 1,
-  "cantidadDisponible": -15
-}
-
-###
-
-### 3. Consultar Stock Actual de la Sucursal
-GET {{host}}/api/v1/inventory/10
-Content-Type: {{contentType}}
-
-
-########################################## staff HU4
-### Variables Globales
+### Disparar Pipeline ETL de Consolidación Histórica (HU1)
+### Configuración
 @host = http://localhost:3000
 @contentType = application/json
 
-### 1. Registrar un Empleado Exitosamente (Salario válido)
-POST {{host}}/api/v1/staff
+### Ejecutar Pipeline ETL (HU1 - Sincronización del Data Warehouse)
+POST {{host}}/api/v1/etl/sync
 Content-Type: {{contentType}}
-
-{
-  "ciEmpleado": "9876543-LP",
-  "nombre": "Carlos Mendoza",
-  "cargo": "Cajero Nocturno",
-  "salario": 2800.00,
-  "telefono": "77213456",
-  "idSucursal": 10
-}
 
 ###
+### Configuración
+@host = http://localhost:3000
+@contentType = application/json
 
-### 2. Validar Restricción del Middleware Zod (Salario negativo o cero)
-POST {{host}}/api/v1/staff
+### 1. Configurar una Meta Exitosa (HU2)
+# Configurando la meta de Satisfacción (ID 1) para Junio de 2026
+POST {{host}}/api/v1/kpis/goals
 Content-Type: {{contentType}}
 
 {
-  "ciEmpleado": "5555555-CB",
-  "nombre": "Ana Rodriguez",
-  "cargo": "Administradora Sucursal",
-  "salario": -100.00,
-  "idSucursal": 10
+  "idIndicador": 1,
+  "anio": 2026,
+  "mes": 6,
+  "valorObjetivo": 95.00,
+  "umbralVerde": 85.00,
+  "umbralAmarillo": 70.00
 }
+
+### 2. Prueba de Seguridad Zod (Valores Negativos)
+# Debería ser bloqueado automáticamente por el middleware
+POST {{host}}/api/v1/kpis/goals
+Content-Type: {{contentType}}
+
+{
+  "idIndicador": 1,
+  "anio": 2026,
+  "mes": 6,
+  "valorObjetivo": -10.00,
+  "umbralVerde": 85.00,
+  "umbralAmarillo": 70.00
+}
+
+### 3. Listar todas las metas configuradas
+GET {{host}}/api/v1/kpis/goals
+Content-Type: {{contentType}}
+
+
+### Configuración
+@host = http://localhost:3000
+@contentType = application/json
+
+### 1. Registrar una Nueva Estrategia de Mitigación (HU3)
+POST {{host}}/api/v1/strategies
+Content-Type: {{contentType}}
+
+{
+  "idIndicador": 1,
+  "nombreEstrategia": "Campaña de Fidelización Express",
+  "descripcion": "Implementar encuestas digitales con recompensa inmediata (postre gratis) para identificar cuellos de botella en la atención de la sucursal Centro.",
+  "fechaImplementacion": "2026-06-10",
+  "responsable": "Gerencia de Operaciones - Carlos Mamani"
+}
+
+### 2. Listar el Historial de Estrategias
+# Ideal para que el frontend administrativo muestre la tabla de control
+GET {{host}}/api/v1/strategies
+Content-Type: {{contentType}}
+
+### Configuración
+@host = http://localhost:3000
+@contentType = application/json
+
+### 1. Evaluar el Tablero de Control CMI para un mes específico (HU4)
+# Simulamos la consulta ejecutiva para Junio de 2026
+GET {{host}}/api/v1/analytics/dashboard?anio=2026&mes=6
+Content-Type: {{contentType}}
+
+### 2. Evaluar el Tablero de Control CMI sin parámetros
+# Debería tomar por defecto el mes y año actual
+GET {{host}}/api/v1/analytics/dashboard
+Content-Type: {{contentType}}
+
+
+
+
+### Configuración
+@host = http://localhost:3000
+@contentType = application/json
+
+### 1. Análisis Macro: Rendimiento total agrupado por Categoría de Producto
+GET {{host}}/api/v1/olap/query?agruparPor=categoria
+Content-Type: {{contentType}}
+
+### 2. Filtro Cruzado (Drill-down): Rendimiento por Sucursal, filtrado solo para el año 2026 y mes 6
+GET {{host}}/api/v1/olap/query?agruparPor=sucursal&anio=2026&mes=6
+Content-Type: {{contentType}}
+
+### 3. Filtro Geográfico: Rendimiento mensual enfocado solo en la Ciudad 1 (La Paz)
+GET {{host}}/api/v1/olap/query?agruparPor=mes&idCiudad=1
+Content-Type: {{contentType}}

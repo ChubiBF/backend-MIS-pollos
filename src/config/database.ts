@@ -1,10 +1,7 @@
-// src/config/database.ts
 import sqlBridge from 'msnodesqlv8'
 
-// String de conexión nativo de Windows para tu instancia local
 const connectionString = 'Driver={SQL Server};Server=ANDRESASUS\\SQLEXPRESS;Database=PollosCopacabana_DW;Trusted_Connection=yes;'
 
-// Creamos una promesa para manejar la conexión de forma asíncrona compatible con tus casos de uso
 const poolPromise = new Promise<any>((resolve, reject) => {
   sqlBridge.open(connectionString, (err, connection) => {
     // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
